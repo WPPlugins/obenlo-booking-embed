@@ -3,7 +3,7 @@
  * Plugin Name: Obenlo Booking
  * Plugin URI:  https://obenlo.com
  * Description: Embed your Obenlo Public Page and bookable offerings directly on any WordPress site using [obenlo_booking handle="yourhandle"].
- * Version:     1.1.0
+ * Version:     1.2.0
  * Author:      Obenlo LLC
  * Author URI:  https://group.obenlo.com
  * License:     GPL-2.0-or-later
@@ -39,6 +39,21 @@ function obenlo_booking_embed_sanitize_height( $value ) {
 }
 
 /**
+ * Sanitize default tab selection.
+ *
+ * @param mixed $value Raw tab input.
+ * @return string
+ */
+function obenlo_booking_embed_sanitize_tab( $value ) {
+    $tab     = sanitize_key( (string) $value );
+    $allowed = array( '', 'store', 'services', 'experiences', 'stays', 'rentals', 'events', 'products', 'offers', 'about', 'reviews' );
+    if ( 'services' === $tab ) {
+        return 'store';
+    }
+    return in_array( $tab, $allowed, true ) ? $tab : '';
+}
+
+/**
  * Register plugin settings.
  */
 add_action( 'admin_init', function () {
@@ -59,6 +74,16 @@ add_action( 'admin_init', function () {
             'type'              => 'integer',
             'sanitize_callback' => 'obenlo_booking_embed_sanitize_height',
             'default'           => 760,
+        )
+    );
+
+    register_setting(
+        'obenlo_booking_embed_settings',
+        'obenlo_booking_embed_tab',
+        array(
+            'type'              => 'string',
+            'sanitize_callback' => 'obenlo_booking_embed_sanitize_tab',
+            'default'           => '',
         )
     );
 } );
@@ -101,6 +126,7 @@ function obenlo_booking_embed_render_admin_page() {
 
     $saved_handle = obenlo_booking_embed_sanitize_handle( get_option( 'obenlo_booking_embed_handle', '' ) );
     $saved_height = obenlo_booking_embed_sanitize_height( get_option( 'obenlo_booking_embed_height', 760 ) );
+    $saved_tab    = obenlo_booking_embed_sanitize_tab( get_option( 'obenlo_booking_embed_tab', '' ) );
     $preview_handle = ! empty( $saved_handle ) ? $saved_handle : 'yourhandle';
     $shortcode_text = ! empty( $saved_handle )
         ? '[obenlo_booking]'
@@ -183,6 +209,37 @@ function obenlo_booking_embed_render_admin_page() {
                                 </p>
                             </td>
                         </tr>
+                        <tr>
+                            <th scope="row" style="width:140px;padding-left:0;">
+                                <label for="obenlo_booking_embed_tab"><?php esc_html_e( 'Default Tab', 'obenlo-booking-embed' ); ?></label>
+                            </th>
+                            <td>
+                                <?php
+                                $tab_options = array(
+                                    ''            => __( 'Default (Page Order)', 'obenlo-booking-embed' ),
+                                    'store'       => __( 'Services', 'obenlo-booking-embed' ),
+                                    'experiences' => __( 'Experiences', 'obenlo-booking-embed' ),
+                                    'stays'       => __( 'Stays', 'obenlo-booking-embed' ),
+                                    'rentals'     => __( 'Rentals', 'obenlo-booking-embed' ),
+                                    'events'      => __( 'Events', 'obenlo-booking-embed' ),
+                                    'products'    => __( 'Products', 'obenlo-booking-embed' ),
+                                    'offers'      => __( 'Offers', 'obenlo-booking-embed' ),
+                                    'about'       => __( 'About', 'obenlo-booking-embed' ),
+                                    'reviews'     => __( 'Reviews', 'obenlo-booking-embed' ),
+                                );
+                                ?>
+                                <select id="obenlo_booking_embed_tab" name="obenlo_booking_embed_tab" style="width:100%;max-width:240px;">
+                                    <?php foreach ( $tab_options as $val => $label ) : ?>
+                                        <option value="<?php echo esc_attr( $val ); ?>" <?php selected( $saved_tab, $val ); ?>>
+                                            <?php echo esc_html( $label ); ?>
+                                        </option>
+                                    <?php endforeach; ?>
+                                </select>
+                                <p class="description">
+                                    <?php esc_html_e( 'Choose which section opens first inside the embed.', 'obenlo-booking-embed' ); ?>
+                                </p>
+                            </td>
+                        </tr>
                     </table>
                     <?php submit_button( __( 'Save Settings', 'obenlo-booking-embed' ) ); ?>
                 </form>
@@ -217,7 +274,7 @@ function obenlo_booking_embed_render_admin_page() {
 
                 <p style="margin:0 0 8px;font-size:13px;color:#475569;">
                     <strong><?php esc_html_e( 'Override per page:', 'obenlo-booking-embed' ); ?></strong><br />
-                    <code>[obenlo_booking handle="<?php echo esc_html( $preview_handle ); ?>" height="<?php echo esc_html( $saved_height ); ?>"]</code>
+                    <code>[obenlo_booking handle="<?php echo esc_html( $preview_handle ); ?>" height="<?php echo esc_html( $saved_height ); ?>"<?php echo $saved_tab ? ' tab="' . esc_html( $saved_tab ) . '"' : ''; ?>]</code>
                 </p>
 
                 <?php if ( ! empty( $saved_handle ) ) : ?>
@@ -239,10 +296,12 @@ function obenlo_booking_embed_render_admin_page() {
 add_shortcode( 'obenlo_booking', function ( $atts ) {
     $default_handle = get_option( 'obenlo_booking_embed_handle', '' );
     $default_height = get_option( 'obenlo_booking_embed_height', 760 );
+    $default_tab    = get_option( 'obenlo_booking_embed_tab', '' );
 
     $atts = shortcode_atts( array(
         'handle' => $default_handle,
         'height' => (string) $default_height,
+        'tab'    => (string) $default_tab,
     ), $atts, 'obenlo_booking' );
 
     $handle = obenlo_booking_embed_sanitize_handle( $atts['handle'] );
@@ -251,7 +310,13 @@ add_shortcode( 'obenlo_booking', function ( $atts ) {
     }
 
     $height = obenlo_booking_embed_sanitize_height( $atts['height'] );
+    $tab    = obenlo_booking_embed_sanitize_tab( $atts['tab'] );
     $src    = 'https://obenlo.com/@' . rawurlencode( $handle ) . '/?embed=1';
+    if ( ! empty( $tab ) ) {
+        $src .= '&tab=' . rawurlencode( $tab );
+    }
 
-    return '<iframe src="' . esc_url( $src ) . '" width="100%" height="' . esc_attr( $height ) . '" style="border:0;border-radius:16px;overflow:hidden;width:100%;" loading="lazy" title="Book on Obenlo"></iframe>';
+    return '<div class="alignwide obenlo-booking-embed-wrap" style="width:100%;max-width:100%;display:block;margin:20px 0;box-sizing:border-box;">'
+        . '<iframe src="' . esc_url( $src ) . '" width="100%" height="' . esc_attr( $height ) . '" style="display:block;width:100%;min-width:100%;max-width:100%;border:1px solid #e2e8f0;border-radius:16px;background:#ffffff;box-shadow:0 4px 20px rgba(15,23,42,0.06);overflow:hidden;" loading="lazy" title="Book on Obenlo"></iframe>'
+        . '</div>';
 } );

@@ -3,7 +3,7 @@ Contributors: olouisbiz
 Tags: booking, appointments, experiences, events, obenlo
 Requires at least: 5.8
 Tested up to: 7.2
-Stable tag: 1.1.0
+Stable tag: 1.2.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -45,6 +45,10 @@ This service is provided by Obenlo LLC:
 2. Quick Settings & Guide access directly from the WordPress Plugins list.
 
 == Changelog ==
+= 1.2.0 =
+* Added **Default Tab** setting (`Services`, `Experiences`, `Stays`, `Rentals`, `Events`, `Products`, `Offers`, `About`, `Reviews`) and `[obenlo_booking tab="..."]` shortcode override.
+* Improved embed presentation with a full-width framed container (`alignwide`) for block themes.
+
 = 1.1.0 =
 * Added **Obenlo Booking** WordPress Admin sidebar menu and Plugins **Settings & Guide** link.
 * Added default `@handle` and height settings so `[obenlo_booking]` works without repeating attributes.
