@@ -3,7 +3,7 @@
  * Plugin Name: Obenlo Booking
  * Plugin URI:  https://obenlo.com
  * Description: Embed your Obenlo Public Page and bookable offerings directly on any WordPress site using [obenlo_booking handle="yourhandle"].
- * Version:     1.2.0
+ * Version:     1.2.1
  * Author:      Obenlo LLC
  * Author URI:  https://group.obenlo.com
  * License:     GPL-2.0-or-later
@@ -25,15 +25,15 @@ function obenlo_booking_embed_sanitize_handle( $value ) {
 }
 
 /**
- * Sanitize iframe height between 400 and 2000 pixels.
+ * Sanitize iframe height between 700 and 2000 pixels.
  *
  * @param mixed $value Raw height input.
  * @return int
  */
 function obenlo_booking_embed_sanitize_height( $value ) {
     $height = absint( $value );
-    if ( $height < 400 ) {
-        return 760;
+    if ( $height < 700 ) {
+        return 1050;
     }
     return min( 2000, $height );
 }
@@ -73,7 +73,7 @@ add_action( 'admin_init', function () {
         array(
             'type'              => 'integer',
             'sanitize_callback' => 'obenlo_booking_embed_sanitize_height',
-            'default'           => 760,
+            'default'           => 1050,
         )
     );
 
@@ -125,7 +125,7 @@ function obenlo_booking_embed_render_admin_page() {
     }
 
     $saved_handle = obenlo_booking_embed_sanitize_handle( get_option( 'obenlo_booking_embed_handle', '' ) );
-    $saved_height = obenlo_booking_embed_sanitize_height( get_option( 'obenlo_booking_embed_height', 760 ) );
+    $saved_height = obenlo_booking_embed_sanitize_height( get_option( 'obenlo_booking_embed_height', 1050 ) );
     $saved_tab    = obenlo_booking_embed_sanitize_tab( get_option( 'obenlo_booking_embed_tab', '' ) );
     $preview_handle = ! empty( $saved_handle ) ? $saved_handle : 'yourhandle';
     $shortcode_text = ! empty( $saved_handle )
@@ -199,13 +199,13 @@ function obenlo_booking_embed_render_admin_page() {
                                     id="obenlo_booking_embed_height"
                                     name="obenlo_booking_embed_height"
                                     value="<?php echo esc_attr( $saved_height ); ?>"
-                                    min="400"
+                                    min="700"
                                     max="2000"
                                     step="10"
                                     class="small-text"
                                 />
                                 <p class="description">
-                                    <?php esc_html_e( 'Between 400 and 2000 px (default: 760).', 'obenlo-booking-embed' ); ?>
+                                    <?php esc_html_e( 'Between 700 and 2000 px (default: 1050).', 'obenlo-booking-embed' ); ?>
                                 </p>
                             </td>
                         </tr>
@@ -295,7 +295,7 @@ function obenlo_booking_embed_render_admin_page() {
  */
 add_shortcode( 'obenlo_booking', function ( $atts ) {
     $default_handle = get_option( 'obenlo_booking_embed_handle', '' );
-    $default_height = get_option( 'obenlo_booking_embed_height', 760 );
+    $default_height = get_option( 'obenlo_booking_embed_height', 1050 );
     $default_tab    = get_option( 'obenlo_booking_embed_tab', '' );
 
     $atts = shortcode_atts( array(

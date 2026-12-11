@@ -3,7 +3,7 @@ Contributors: olouisbiz
 Tags: booking, appointments, experiences, events, obenlo
 Requires at least: 5.8
 Tested up to: 7.2
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,8 +22,8 @@ Obenlo Booking lets businesses embed their live Obenlo Public Page (`https://obe
 Usage:
 `[obenlo_booking handle="yourhandle"]`
 
-Optional height parameter (default 760px):
-`[obenlo_booking handle="yourhandle" height="850"]`
+Optional height parameter (default 1050px):
+`[obenlo_booking handle="yourhandle" height="1200"]`
 
 == External services ==
 This plugin connects to **Obenlo** (`https://obenlo.com`), an external booking and local discovery platform operated by Obenlo LLC, in order to display a business's live Obenlo Public Page and booking checkout inside an embedded `<iframe>`.
@@ -45,6 +45,9 @@ This service is provided by Obenlo LLC:
 2. Quick Settings & Guide access directly from the WordPress Plugins list.
 
 == Changelog ==
+= 1.2.1 =
+* Increased default embed height from `760px` to `1050px` (minimum `700px`) so the full Public Page and `Powered by Obenlo.com` footer display cleanly out of the box without vertical scrolling.
+
 = 1.2.0 =
 * Added **Default Tab** setting (`Services`, `Experiences`, `Stays`, `Rentals`, `Events`, `Products`, `Offers`, `About`, `Reviews`) and `[obenlo_booking tab="..."]` shortcode override.
 * Improved embed presentation with a full-width framed container (`alignwide`) for block themes.
